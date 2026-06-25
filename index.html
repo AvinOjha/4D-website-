@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amber & Oak — Cozy Futuristic Botanical Cafe</title>
+    <meta name="description" content="Step into Amber & Oak, a warm, botanical greenhouse cafe featuring glowing technology, oak wood, and sensory 3D coffee craftsmanship.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="day-mode">
+    <!-- Preloader Loading Screen -->
+    <div id="preloader">
+        <div class="preloader-bg-ambient"></div>
+        <div class="preloader-content">
+            <h2 class="preloader-logo">Amber & Oak</h2>
+            
+            <!-- Animated SVG Coffee Cup filling up -->
+            <div class="preloader-cup-container">
+                <svg class="preloader-cup" viewBox="0 0 100 100" width="85" height="85">
+                    <!-- Steam elements animating -->
+                    <path class="steam-line steam-1" d="M38,25 Q43,15 38,5" fill="none" stroke="#e8a855" stroke-width="2" stroke-linecap="round"/>
+                    <path class="steam-line steam-2" d="M50,25 Q55,15 50,5" fill="none" stroke="#e8a855" stroke-width="2" stroke-linecap="round"/>
+                    <path class="steam-line steam-3" d="M62,25 Q67,15 62,5" fill="none" stroke="#e8a855" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- Cup outline -->
+                    <path d="M22,35 L78,35 C78,35 78,75 50,75 C22,75 22,35 22,35 Z" fill="none" stroke="rgba(232, 168, 85, 0.4)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M78,43 C87,43 87,57 78,57" fill="none" stroke="rgba(232, 168, 85, 0.4)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M28,75 L72,75" fill="none" stroke="rgba(232, 168, 85, 0.4)" stroke-width="3"/>
+                    
+                    <!-- Filling Liquid (clipped using a mask matching the cup's inner curve) -->
+                    <mask id="cup-mask">
+                        <path d="M23.5,36.5 L76.5,36.5 C76.5,36.5 76.5,73.5 50,73.5 C23.5,73.5 23.5,36.5 23.5,36.5 Z" fill="#ffffff"/>
+                    </mask>
+                    <rect class="liquid-fill" x="15" y="75" width="70" height="42" fill="#e8a855" mask="url(#cup-mask)"/>
+                </svg>
+            </div>
+            
+            <!-- Progress indicators -->
+            <div class="preloader-progress-container">
+                <div class="preloader-progress-bar">
+                    <div id="preloader-progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="preloader-progress-text">
+                    <span id="preloader-percentage">0%</span>
+                </div>
+            </div>
+            
+            <p class="preloader-tagline">Brewing your experience...</p>
+        </div>
+    </div>
+
+    <!-- Ambient Light follow mouse effect (Custom UI backdrop) -->
+    <div id="ambient-mouse-glow"></div>
+
+    <!-- Three.js Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay: Fixed Elements -->
+    <header class="main-nav">
+        <div class="logo">
+            <span class="logo-text">Amber & Oak</span>
+        </div>
+        <div class="nav-controls">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="nav-btn" aria-label="Toggle Night Mode">
+                <i class="fa-solid fa-sun icon-sun"></i>
+                <i class="fa-solid fa-moon icon-moon"></i>
+                <span class="btn-label">Golden Hour</span>
+            </button>
+            <!-- Cart Indicator -->
+            <button id="cart-toggle" class="nav-btn cart-btn" aria-label="Open Cart">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span class="cart-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Scroll Container holding sections that drive the camera -->
+    <main id="scroll-container">
+        
+        <!-- Section 1: Hero -->
+        <section id="hero" class="scroll-section active">
+            <div class="section-content hero-content">
+                <span class="accent-tag">Est. 2145 • Neo-Botanical Cafe</span>
+                <h1 class="hero-title">Amber & Oak</h1>
+                <p class="hero-subtitle">A sanctuary of warm oak, glowing botanical vines, and floating flower petals. Where futuristic glass architecture meets natural comfort.</p>
+                <div class="scroll-indicator">
+                    <span class="scroll-text">Scroll to enter the greenhouse</span>
+                    <div class="arrow-down">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Counter & Interactive Cup -->
+        <section id="counter" class="scroll-section">
+            <div class="section-content glass-card left-align">
+                <span class="accent-tag">The Centerpiece</span>
+                <h2>The Golden Brew</h2>
+                <p>Taste the future of molecular coffee. Hover over our signature porcelain cup, or click and drag to view our craftsmanship from every angle.</p>
+                <div class="interaction-tip">
+                    <i class="fa-solid fa-hand-pointer"></i>
+                    <span>Drag on the cup to rotate 360°</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Holographic Menu -->
+        <section id="menu" class="scroll-section">
+            <div class="section-content glass-card center-align menu-card">
+                <span class="accent-tag">Botanical Infusions</span>
+                <h2>Our Menu</h2>
+                <p class="menu-intro-text">Each cup is brewed with bioluminescent flora extract, organic single-origin coffee beans, and warm honeycomb honey.</p>
+                
+                <div class="menu-grid">
+                    <!-- Menu Item 1 -->
+                    <div class="menu-item" data-drink="Amber Latte" data-price="8.50" data-description="Single-origin espresso, steamed oat milk, amber honeycomb syrup, gold dust." data-image="amber_lathe">
+                        <div class="menu-item-info">
+                            <h3>Amber Latte</h3>
+                            <p class="menu-desc">Oat milk, honey, warm amber honey gold dust.</p>
+                        </div>
+                        <div class="menu-item-action">
+                            <span class="price">$8.50</span>
+                            <button class="order-btn" onclick="openOrderModal('Amber Latte', '8.50')">Order</button>
+                        </div>
+                    </div>
+                    <!-- Menu Item 2 -->
+                    <div class="menu-item" data-drink="Oakwood Espresso" data-price="6.00" data-description="Double shot extraction poured over caramelized oak wood essence with micro-foamed cream." data-image="oak_espresso">
+                        <div class="menu-item-info">
+                            <h3>Oakwood Espresso</h3>
+                            <p class="menu-desc">Smoky oak notes, dark caramel crema.</p>
+                        </div>
+                        <div class="menu-item-action">
+                            <span class="price">$6.00</span>
+                            <button class="order-btn" onclick="openOrderModal('Oakwood Espresso', '6.00')">Order</button>
+                        </div>
+                    </div>
+                    <!-- Menu Item 3 -->
+                    <div class="menu-item" data-drink="Botanical Brew" data-price="9.00" data-description="Infused cold brew with wild rose, elderflower syrup, and sage leaf essences." data-image="botanical_brew">
+                        <div class="menu-item-info">
+                            <h3>Botanical Brew</h3>
+                            <p class="menu-desc">Cold brew, rose petals, sage mist, elderflower.</p>
+                        </div>
+                        <div class="menu-item-action">
+                            <span class="price">$9.00</span>
+                            <button class="order-btn" onclick="openOrderModal('Botanical Brew', '9.00')">Order</button>
+                        </div>
+                    </div>
+                    <!-- Menu Item 4 -->
+                    <div class="menu-item" data-drink="Rose Gold Tea" data-price="7.50" data-description="Bioluminescent hibiscus flowers, white peony tea, and a subtle glowing honey syrup." data-image="rose_tea">
+                        <div class="menu-item-info">
+                            <h3>Rose Gold Tea</h3>
+                            <p class="menu-desc">Glowing hibiscus infusion, white peony, gold leaf.</p>
+                        </div>
+                        <div class="menu-item-action">
+                            <span class="price">$7.50</span>
+                            <button class="order-btn" onclick="openOrderModal('Rose Gold Tea', '7.50')">Order</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Cozy Seating & Greenhouse Philosophy -->
+        <section id="seating" class="scroll-section">
+            <div class="section-content glass-card right-align">
+                <span class="accent-tag">The Sanctuary</span>
+                <h2>Cozy Greenhouse</h2>
+                <p>Relax under high-vaulted glass panels. Soft glowing ivy, moss, and creeping ferns climb warm oak pillars, creating an organic ecosystem that breathes with you.</p>
+                <div class="seating-features">
+                    <span class="feature-tag"><i class="fa-solid fa-leaf"></i> Purified Air</span>
+                    <span class="feature-tag"><i class="fa-solid fa-wifi"></i> Neural Link Net</span>
+                    <span class="feature-tag"><i class="fa-solid fa-couch"></i> Velvet Seating</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Order Location & Final CTA -->
+        <section id="order-footer" class="scroll-section">
+            <div class="section-content glass-card center-align CTA-card">
+                <span class="accent-tag">Find Us</span>
+                <h2>Visit Amber & Oak</h2>
+                <p>Located in the Neo-Botanical Dome 4, Sector 7. Open daily from golden sunrise to amber twilight.</p>
+                <div class="cta-buttons">
+                    <button class="btn-primary" onclick="scrollToSection('menu')">Explore Menu</button>
+                    <button class="btn-secondary" id="find-seat-btn">Reserve a Seat</button>
+                </div>
+                <footer class="footer-note">
+                    <p>© 2145 Amber & Oak Cafe. All rights reserved. Powered by Botanical Innovation.</p>
+                </footer>
+            </div>
+        </section>
+    </main>
+
+    <!-- Slide-in Order Details Modal -->
+    <div id="order-modal" class="modal-backdrop">
+        <div class="modal-content glass-card">
+            <button class="close-modal" onclick="closeOrderModal()">&times;</button>
+            <div class="modal-header">
+                <span class="accent-tag">Customize Brew</span>
+                <h3 id="modal-drink-name">Amber Latte</h3>
+                <p id="modal-drink-desc">Single-origin espresso, steamed oat milk, amber honeycomb syrup, gold dust.</p>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Customization Option 1: Milk -->
+                <div class="custom-group">
+                    <span class="group-title">Milk Selection</span>
+                    <div class="radio-options">
+                        <label class="radio-label">
+                            <input type="radio" name="milk" value="Oat Milk" checked>
+                            <span class="radio-custom">Oat Milk (Recommended)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="milk" value="Almond Milk">
+                            <span class="radio-custom">Almond Milk</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="milk" value="Organic Whole Milk">
+                            <span class="radio-custom">Whole Milk</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Customization Option 2: Sweetness -->
+                <div class="custom-group">
+                    <span class="group-title">Sweetness Level</span>
+                    <div class="radio-options">
+                        <label class="radio-label">
+                            <input type="radio" name="sweetness" value="Standard" checked>
+                            <span class="radio-custom">Honey Sweetened</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sweetness" value="Subtle">
+                            <span class="radio-custom">Low Sweetness</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sweetness" value="Unsweetened">
+                            <span class="radio-custom">None</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Customization Option 3: Size -->
+                <div class="custom-group">
+                    <span class="group-title">Size</span>
+                    <div class="size-options">
+                        <label class="size-label">
+                            <input type="radio" name="size" value="Standard (12oz)" checked>
+                            <div class="size-box">
+                                <i class="fa-solid fa-mug-saucer size-icon-sm"></i>
+                                <span class="size-name">Standard</span>
+                                <span class="size-vol">12oz</span>
+                            </div>
+                        </label>
+                        <label class="size-label">
+                            <input type="radio" name="size" value="Tall (16oz)">
+                            <div class="size-box">
+                                <i class="fa-solid fa-mug-saucer size-icon-lg"></i>
+                                <span class="size-name">Grand Tall</span>
+                                <span class="size-vol">16oz (+ $1.00)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div class="price-display">
+                    <span class="price-label">Total Price</span>
+                    <span class="final-price" id="modal-drink-price">$8.50</span>
+                </div>
+                <button class="btn-primary add-to-cart-btn" onclick="addSelectedToCart()">Add to Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sliding Cart Sidebar -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Your Order</h3>
+            <button class="close-cart" id="close-cart-btn">&times;</button>
+        </div>
+        <div class="cart-items-container" id="cart-items">
+            <!-- Dynamically populated cart items -->
+            <div class="empty-cart-message">
+                <i class="fa-solid fa-leaf"></i>
+                <p>No items in your cart yet.<br>Start adding botanical brews!</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">$0.00</span>
+            </div>
+            <button class="btn-primary checkout-btn" id="checkout-btn" disabled>Initialize Checkout</button>
+        </div>
+    </div>
+
+    <!-- Screen overlay for custom notifications -->
+    <div id="notification-toast" class="toast">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span id="toast-message">Added to cart!</span>
+    </div>
+
+    <!-- THREE.JS & POSTPROCESSING CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Effect Composer & Shaders for UnrealBloomPass -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    
+    <!-- GSAP for Smooth Scroll Interpolation and UI Tweens -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Local Script -->
+    <script src="script.js"></script>
+</body>
+</html>
